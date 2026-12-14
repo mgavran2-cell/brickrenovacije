@@ -57,7 +57,7 @@ export const saveBlob = (blob: Blob, fileName: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 };
 
-export const renderOfferPdf = async (data: OfferPdfData) => new Blob([await buildOfferPdf(data, await loadOfferFonts())], { type: "application/pdf" });
+export const renderOfferPdf = async (data: OfferPdfData) => new Blob([(await buildOfferPdf(data, await loadOfferFonts())) as BlobPart], { type: "application/pdf" });
 
 /** Downloads the PDF the client received, or a fresh one for offers that were never sent. */
 export const downloadOfferPdf = async (offer: Offer): Promise<boolean> => {

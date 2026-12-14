@@ -23,9 +23,9 @@
 - [x] Admin, klijent i javna stranica; provjera prava, testovi i stvarni upload.
 
 ## Faza E — izrada ponuda
-- [ ] Baza: katalog, ponude, stavke, automatski izračun, sinkronizacija statusa s dokumentom.
-- [ ] Zajednička logika ponude + testovi; PDF generator.
-- [ ] Admin: lista ponuda, izrada ponude (autosave, katalog, kopiranje, pregled), slanje klijentu.
-- [ ] Admin: katalog stavki u Postavkama; tab Ponude u projektu.
-- [ ] Klijent: stranica Ponude; ispravan iznos na pregledu dokumenta.
-- [ ] Provjera u pregledniku od izrade do slanja.
+- [x] Baza: katalog, ponude, stavke, automatski izračun, sinkronizacija statusa s dokumentom.
+- [x] Zajednička logika ponude + testovi; PDF generator.
+- [x] Admin: lista ponuda, izrada ponude (autosave, katalog, kopiranje, pregled), slanje klijentu.
+- [x] Admin: katalog stavki u Postavkama; tab Ponude u projektu.
+- [x] Klijent: stranica Ponude; ispravan iznos na pregledu dokumenta.
+- [x] Provjera u pregledniku od izrade do slanja.

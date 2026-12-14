@@ -24,7 +24,7 @@ import { OFFER_PROJECT_COLUMNS, createOffer, downloadOfferPdf, duplicateOffer, i
 
 interface Meta { project_id: string; title: string; issue_date: string; valid_until: string; manager_name: string; vat_rate: number; notes: string; payment_terms: string }
 type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
-const cell = "w-full bg-transparent border border-transparent hover:border-dash-border focus:border-primary focus:outline-none rounded-md px-2 py-1.5 text-sm disabled:hover:border-transparent disabled:cursor-not-allowed";
+const cell = "w-full bg-transparent border border-transparent hover:border-dash-border focus:border-primary focus:outline-none rounded-md px-1.5 py-1.5 text-sm disabled:hover:border-transparent disabled:cursor-not-allowed";
 const bounded = (v: string, max: number) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n * 100) / 100)) : 0; };
 const Row = ({ label, value, large }: { label: React.ReactNode; value: string; large?: boolean }) => <div className={cn("flex justify-between items-center gap-4", large ? "text-2xl font-serif" : "text-sm opacity-90")}><span>{label}</span><span>{value}</span></div>;
 
@@ -259,8 +259,8 @@ const IzradaPonude = () => {
           if (!rows.length) return null;
           return <section key={cat} className="bg-dash-card rounded-2xl border border-dash-border p-6">
             <div className="flex justify-between items-baseline mb-4"><h2 className="text-2xl font-serif font-normal">{CATEGORY_LABELS[cat]}</h2><span className="font-medium">{formatEur(categorySum(items, cat))}</span></div>
-            <div className="overflow-x-auto -mx-2"><table className="w-full min-w-[680px] text-sm">
-              <thead><tr className="text-xs uppercase tracking-wider text-dash-subtle text-left"><th className="w-7" /><th className="font-medium px-2 pb-2">Opis</th><th className="font-medium px-2 pb-2 w-20">Kol.</th><th className="font-medium px-2 pb-2 w-20">Jed.</th><th className="font-medium px-2 pb-2 w-[100px]">Cijena €</th><th className="font-medium px-2 pb-2 w-[60px]">Pop. %</th><th className="font-medium px-2 pb-2 text-right w-28">Ukupno</th><th className="w-8" /></tr></thead>
+            <div className="overflow-x-auto -mx-2"><table className="w-full min-w-[580px] text-sm">
+              <thead><tr className="text-xs uppercase tracking-wider text-dash-subtle text-left"><th className="w-7" /><th className="font-medium px-2 pb-2 min-w-[190px]">Opis</th><th className="font-medium px-1.5 pb-2 w-[72px]">Kol.</th><th className="font-medium px-1.5 pb-2 w-[68px]">Jed.</th><th className="font-medium px-1.5 pb-2 w-[92px]">Cijena €</th><th className="font-medium px-1.5 pb-2 w-[60px]">Pop. %</th><th className="font-medium px-2 pb-2 text-right w-[104px]">Ukupno</th><th className="w-8" /></tr></thead>
               <tbody>{rows.map(r => <tr key={r.id} className={cn("border-t border-dash-border-soft", dragId === r.id && "opacity-40")}
                 onDragOver={e => { if (dragId && dragId !== r.id) e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (dragId) { setItems(list => reorderItems(list, dragId, r.id)); touch(); } setDragId(null); }}>
                 <td className="align-middle">{!locked && <span draggable onDragStart={e => { setDragId(r.id); e.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => setDragId(null)} className="cursor-grab text-dash-subtle hover:text-foreground inline-flex p-1" title="Povucite za promjenu redoslijeda"><GripVertical size={14} /></span>}</td>
