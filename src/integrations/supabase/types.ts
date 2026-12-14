@@ -23,6 +23,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -56,6 +57,7 @@ export type Database = {
           profession: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           about?: string | null
           admin_notes?: string | null
@@ -93,6 +95,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -121,6 +124,7 @@ export type Database = {
           phone: string
           services: string[]
         }
+        ComputedFields: never
         Insert: {
           city: string
           company_name: string
@@ -161,6 +165,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           code: string
@@ -203,6 +208,7 @@ export type Database = {
           sender_name: string
           text: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           created_at?: string
@@ -230,6 +236,7 @@ export type Database = {
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email?: string | null
@@ -255,6 +262,7 @@ export type Database = {
           metadata: Json | null
           project_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -313,6 +321,7 @@ export type Database = {
           valid_until: string | null
           viewed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_comment?: string | null
           created_at?: string | null
@@ -382,6 +391,7 @@ export type Database = {
           internal_notes: string | null
           project_id: string
         }
+        ComputedFields: never
         Insert: {
           internal_notes?: string | null
           project_id: string
@@ -413,6 +423,7 @@ export type Database = {
           start_date: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string | null
@@ -464,6 +475,7 @@ export type Database = {
           uploaded_by: string | null
           week_number: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -522,6 +534,7 @@ export type Database = {
           project_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -568,6 +581,7 @@ export type Database = {
           status: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_to_text?: string | null
           assigned_to_user_id?: string | null
@@ -656,6 +670,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           area_sqm?: number | null
@@ -742,6 +757,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           code: string
@@ -795,6 +811,7 @@ export type Database = {
           sqm: number | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           city?: string | null
@@ -843,6 +860,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -869,7 +887,10 @@ export type Database = {
         }
         Returns: string
       }
-      generate_document_number: { Args: never; Returns: string }
+      generate_document_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -882,7 +903,7 @@ export type Database = {
         Returns: undefined
       }
       project_managers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           full_name: string
           id: string
