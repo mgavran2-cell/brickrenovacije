@@ -10,14 +10,15 @@ import { daysUntil, projectPlace } from "@/lib/projects";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { useAdminRequests, useAdminProjects } from "@/hooks/useAdminData";
 import { eur, greetingFor, initialsOf, timeAgo } from "@/lib/adminFormat";
+import { useStaffConversations } from "@/hooks/useStaffConversations";
 
-type Msg = { id: string; sender_name: string; text: string; created_at: string };
 
 const AdminHome = () => {
   const navigate = useNavigate();
   const { session } = useAuth();
   const [firstName, setFirstName] = useState("");
-  const [messages, setMessages] = useState<Msg[]>([]);
+  const { conversations } = useStaffConversations(session?.user?.id);
+  const unreadConversations = conversations.filter(c => c.unreadCount > 0);
   const { rows: requests } = useAdminRequests();
   const { rows: projects, loading, error: projectError } = useAdminProjects();
 
@@ -25,12 +26,8 @@ const AdminHome = () => {
     const uid = session?.user?.id;
     if (!uid) return;
     (async () => {
-      const [prof, msg] = await Promise.all([
-        supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle(),
-        supabase.from("poruke").select("id, sender_name, text, created_at").neq("sender_id", uid).order("created_at", { ascending: false }).limit(3),
-      ]);
+      const prof = await supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle();
       setFirstName((prof.data?.full_name || session.user.email || "").split(/[\s@]/)[0]);
-      setMessages(msg.data ?? []);
     })();
   }, [session?.user?.id]);
 
@@ -112,19 +109,20 @@ const AdminHome = () => {
       <section className="bg-dash-card rounded-2xl p-6 md:p-8 border border-dash-border">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-3xl font-serif font-normal">Poruke klijenata</h2>
-          <span className="text-sm text-dash-subtle">{messages.length} neriješene</span>
+          <Link to="/admin/poruke" className="text-sm text-primary font-serif hover:underline">{unreadConversations.length ? `${unreadConversations.length} nepročitano` : "Sve poruke"}</Link>
         </div>
-        {messages.length === 0 ? <p className="text-dash-subtle">Nema novih poruka.</p> : messages.map((m) => (
-          <div key={m.id} className="flex gap-4 py-5 border-b border-dash-soft last:border-0">
-            <div className="w-10 h-10 rounded-full bg-dash-active flex items-center justify-center text-xs font-medium text-dash-muted shrink-0">{initialsOf(m.sender_name)}</div>
-            <div className="flex-1">
-              <div className="flex items-center justify-between mb-1">
-                <p className="font-medium">{m.sender_name}</p>
-                <p className="text-xs text-dash-subtle">{timeAgo(m.created_at)}</p>
+        {unreadConversations.length === 0 ? <p className="text-dash-subtle">Nema novih poruka.</p> : unreadConversations.slice(0, 3).map((c) => (
+          <Link key={c.id} to={`/admin/poruke?conv=${c.id}`} className="flex gap-4 py-5 border-b border-dash-soft last:border-0 hover:bg-dash-hover/40 -mx-3 px-3 rounded-lg transition-colors">
+            <div className="w-10 h-10 rounded-full bg-dash-active flex items-center justify-center text-xs font-medium text-dash-muted shrink-0">{initialsOf(c.otherPartyName)}</div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <p className="font-medium truncate">{c.otherPartyName}{c.subtitle && <span className="font-normal text-dash-subtle"> · {c.subtitle}</span>}</p>
+                <p className="text-xs text-dash-subtle shrink-0">{timeAgo(c.last_message_at)}</p>
               </div>
-              <p className="text-sm text-dash-muted leading-relaxed mt-2">{m.text}</p>
+              <p className="text-sm text-dash-muted leading-relaxed mt-2 line-clamp-2">{c.last_message_preview}</p>
             </div>
-          </div>
+            <span className="bg-primary text-primary-foreground text-xs rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center self-center shrink-0">{c.unreadCount}</span>
+          </Link>
         ))}
       </section>
     </div>

@@ -10,6 +10,7 @@ import Klijenti from "./Klijenti";
 import IzvodaciAdmin from "./IzvodaciAdmin";
 import PonudeAdmin from "./PonudeAdmin";
 import IzradaPonude from "./IzradaPonude";
+import PorukeAdmin from "./PorukeAdmin";
 import PostavkeKatalog, { PostavkeIndex } from "./PostavkeKatalog";
 
 // Remount the builder when switching between offers so no state leaks from one into another.
@@ -29,7 +30,7 @@ const AdminPanel = () => (
       <Route path="ponude/nova" element={<IzradaPonude key="nova" />} />
       <Route path="ponude/:id/uredi" element={<OfferEditor />} />
       <Route path="racuni" element={<AdminPlaceholder title="Računi" />} />
-      <Route path="poruke" element={<AdminPlaceholder title="Poruke" />} />
+      <Route path="poruke" element={<PorukeAdmin />} />
       <Route path="analitika" element={<AdminPlaceholder title="Analitika" />} />
       <Route path="postavke" element={<PostavkeIndex />} />
       <Route path="postavke/katalog" element={<PostavkeKatalog />} />

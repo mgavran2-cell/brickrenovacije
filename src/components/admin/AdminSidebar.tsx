@@ -6,25 +6,26 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import Logo from "@/components/Logo";
 import { initialsOf } from "@/lib/adminFormat";
+import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 
 const AdminSidebar = ({ onNavigate }: { onNavigate?: () => void }) => {
   const { session, signOut } = useAuth();
   const location = useLocation();
   const [fullName, setFullName] = useState("");
-  const [counts, setCounts] = useState({ upiti: 0, izvodaci: 0, poruke: 0 });
+  const [counts, setCounts] = useState({ upiti: 0, izvodaci: 0 });
+  const { total: unreadMessages } = useUnreadMessages(session?.user?.id);
 
   useEffect(() => {
     const uid = session?.user?.id;
     if (!uid) return;
     const load = async () => {
-      const [prof, req, con, msg] = await Promise.all([
+      const [prof, req, con] = await Promise.all([
         supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle(),
         supabase.from("renovation_requests").select("id", { count: "exact", head: true }).eq("status", "novi"),
         supabase.from("contractor_applications").select("id", { count: "exact", head: true }).eq("status", "novo"),
-        supabase.from("poruke").select("id", { count: "exact", head: true }).eq("receiver_id", uid),
       ]);
       setFullName(prof.data?.full_name || session.user.email || "");
-      setCounts({ upiti: req.count ?? 0, izvodaci: con.count ?? 0, poruke: msg.count ?? 0 });
+      setCounts({ upiti: req.count ?? 0, izvodaci: con.count ?? 0 });
     };
     load();
     const ch = supabase.channel("admin-sidebar")
@@ -42,7 +43,7 @@ const AdminSidebar = ({ onNavigate }: { onNavigate?: () => void }) => {
     { label: "Izvođači", icon: Hammer, path: "/admin/izvodaci", badge: counts.izvodaci },
     { label: "Ponude", icon: FileText, path: "/admin/ponude" },
     { label: "Računi", icon: Receipt, path: "/admin/racuni" },
-    { label: "Poruke", icon: MessageSquare, path: "/admin/poruke", badge: counts.poruke },
+    { label: "Poruke", icon: MessageSquare, path: "/admin/poruke", badge: unreadMessages },
     { label: "Analitika", icon: BarChart3, path: "/admin/analitika" },
     { label: "Postavke", icon: Settings, path: "/admin/postavke" },
   ];

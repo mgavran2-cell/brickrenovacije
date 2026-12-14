@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import Logo from "@/components/Logo";
 import { useClientPendingDocsCount } from "@/hooks/useClientDocuments";
+import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 
 const navItems = [
   { label: "Pregled", icon: Home, path: "/dashboard" },
@@ -22,21 +23,19 @@ const DashboardSidebar = () => {
   const location = useLocation();
   const [fullName, setFullName] = useState("");
   const [place, setPlace] = useState<string | null>(null);
-  const [unread, setUnread] = useState(0);
+  const { total: unread } = useUnreadMessages(session?.user?.id);
   const pendingDocs = useClientPendingDocsCount();
 
   useEffect(() => {
     const uid = session?.user?.id;
     if (!uid) return;
     (async () => {
-      const [prof, proj, msgs] = await Promise.all([
+      const [prof, proj] = await Promise.all([
         supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle(),
         supabase.from("projects").select("neighborhood, city").eq("client_id", uid).eq("is_draft", false).order("created_at", { ascending: false }).limit(1),
-        supabase.from("poruke").select("id", { count: "exact", head: true }).eq("receiver_id", uid),
       ]);
       setFullName(prof.data?.full_name || session.user.user_metadata?.full_name || session.user.email || "");
       setPlace(proj.data?.[0]?.neighborhood || proj.data?.[0]?.city || null);
-      setUnread(msgs.count ?? 0);
     })();
   }, [session?.user?.id]);
 
@@ -73,7 +72,7 @@ const DashboardSidebar = () => {
                 <span className="bg-primary text-primary-foreground text-xs rounded-full px-2 py-0.5 ml-auto" aria-label={`${pendingDocs} dokumenata čeka potpis`}>{pendingDocs}</span>
               )}
               {"badge" in item && item.badge && unread > 0 && (
-                <span className="bg-primary text-primary-foreground text-xs rounded-full px-2 py-0.5 ml-auto">{unread}</span>
+                <span className="bg-primary text-primary-foreground text-xs rounded-full px-2 py-0.5 ml-auto" aria-label={`${unread} nepročitanih poruka`}>{unread}</span>
               )}
             </Link>
           );

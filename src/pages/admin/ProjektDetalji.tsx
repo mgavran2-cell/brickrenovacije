@@ -54,6 +54,16 @@ const ProjektDetalji = () => {
       const removal = await supabase.storage.from("project-documents").remove(docs.data.map(d => d.storage_path));
       if (removal.error) { setDeleting(false); toast.error("Projekt nije obrisan", "Dokumenti nisu uklonjeni."); return; }
     }
+    const chats = await supabase.from("chat_conversations").select("id").eq("project_id", p.id);
+    if (chats.error) { setDeleting(false); toast.error("Projekt nije obrisan", "Poruke nije moguće provjeriti."); return; }
+    for (const chat of chats.data) {
+      const files = await supabase.storage.from("chat-attachments").list(chat.id, { limit: 1000 });
+      if (files.error) { setDeleting(false); toast.error("Projekt nije obrisan", "Priloge poruka nije moguće provjeriti."); return; }
+      if (files.data.length) {
+        const removal = await supabase.storage.from("chat-attachments").remove(files.data.map(f => `${chat.id}/${f.name}`));
+        if (removal.error) { setDeleting(false); toast.error("Projekt nije obrisan", "Prilozi poruka nisu uklonjeni."); return; }
+      }
+    }
     const { data, error } = await supabase.from("projects").delete().eq("id", p.id).select("id");
     setDeleting(false);
     if (error || !data?.length) { toast.error("Projekt nije obrisan", "Pokušajte ponovno."); return; }
@@ -192,12 +202,13 @@ const ProjektDetalji = () => {
       <TabsContent value="Fotografije" className="mt-8"><PhotoGallery projectId={p.id} phases={phases} canUpload canDelete={isAdmin} canShare={isAdmin} canDownloadZip /></TabsContent>
       <TabsContent value="Dokumenti" className="mt-8"><ProjectDocuments projectId={p.id} projectIsDraft={p.is_draft} /></TabsContent>
       <TabsContent value="Ponude" className="mt-8"><div className="flex flex-wrap justify-between items-center gap-3 mb-6"><h2 className="text-2xl font-serif font-normal">Ponude</h2><Button onClick={() => navigate(`/admin/ponude/nova?project_id=${p.id}`)}><Plus size={16} className="mr-2" />Nova ponuda za ovaj projekt</Button></div><OfferTable projectId={p.id} emptyAction={() => navigate(`/admin/ponude/nova?project_id=${p.id}`)} /></TabsContent>
-      {["Troškovnik", "Poruke"].map(t => <TabsContent key={t} value={t} className="mt-8"><EmptyState icon={FileText} title={t} description="Dolazi u sljedećem krugu." /></TabsContent>)}
+      <TabsContent value="Troškovnik" className="mt-8"><EmptyState icon={FileText} title="Troškovnik" description="Dolazi u sljedećem krugu." /></TabsContent>
+      <TabsContent value="Poruke" className="mt-8">{p.client_id ? <EmptyState icon={MessageSquare} title={`Razgovor s klijentom ${p.client_name}`} description="Poruke, prilozi i oznake pročitanog nalaze se u modulu Poruke." actionLabel="Otvori razgovor" onAction={() => navigate(`/admin/poruke?project=${p.id}`)} /> : <EmptyState icon={MessageSquare} title="Klijent još nije povezan" description="Razgovor se može otvoriti kad klijent ima korisnički račun povezan s projektom." />}</TabsContent>
     </Tabs>
     <PhotoUploadDialog open={heroUpload} onOpenChange={setHeroUpload} projectId={p.id} phases={phases} startDate={p.start_date} hero onSaved={() => void reload()} />
     <TaskSheet open={taskSheet.open} onOpenChange={open => setTaskSheet(s => ({ ...s, open }))} project={p} phases={phases} task={taskSheet.task} defaultPhaseId={taskSheet.phaseId} onSaved={() => void reload()} />
     <ConfirmDialog open={edit} onOpenChange={setEdit} title="Uređivanje projekta" description="Značajke uređivanja detalja projekta dolaze uskoro." confirmLabel="U redu" onConfirm={() => setEdit(false)} />
-    <DestructiveConfirmDialog open={remove} onOpenChange={setRemove} title="Trajno obrisati projekt?" description={`Brišu se ${phases.length} faza, ${tasks.length} zadataka i povijest projekta ${p.address || p.title}. Brišu se i zapisi fotografija te javni linkovi; brišu se i dokumenti projekta; poruke još nisu dio projekta. Ova radnja se ne može poništiti.`} requireText="OBRIŠI" confirmLabel="Obriši projekt" onConfirm={() => void deleteProject()} />
+    <DestructiveConfirmDialog open={remove} onOpenChange={setRemove} title="Trajno obrisati projekt?" description={`Brišu se ${phases.length} faza, ${tasks.length} zadataka i povijest projekta ${p.address || p.title}. Brišu se i zapisi fotografija te javni linkovi; brišu se i dokumenti projekta; brišu se i poruke s prilozima. Ova radnja se ne može poništiti.`} requireText="OBRIŠI" confirmLabel="Obriši projekt" onConfirm={() => void deleteProject()} />
   </div>;
 };
 export default ProjektDetalji;
