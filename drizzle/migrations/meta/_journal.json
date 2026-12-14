@@ -71,6 +71,13 @@
       "when": 1797256686187,
       "tag": "0009_offers_quote_builder",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797258132199,
+      "tag": "0010_tighten_public_form_inserts",
+      "breakpoints": true
     }
   ]
 }
