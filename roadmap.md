@@ -21,3 +21,11 @@
 - [x] Privatna pohrana, metadata, javni linkovi ograničeni tokenom i zapis aktivnosti.
 - [x] Galerija, upload, lightbox, hero slika, dijeljenje i ZIP.
 - [x] Admin, klijent i javna stranica; provjera prava, testovi i stvarni upload.
+
+## Faza E — izrada ponuda
+- [ ] Baza: katalog, ponude, stavke, automatski izračun, sinkronizacija statusa s dokumentom.
+- [ ] Zajednička logika ponude + testovi; PDF generator.
+- [ ] Admin: lista ponuda, izrada ponude (autosave, katalog, kopiranje, pregled), slanje klijentu.
+- [ ] Admin: katalog stavki u Postavkama; tab Ponude u projektu.
+- [ ] Klijent: stranica Ponude; ispravan iznos na pregledu dokumenta.
+- [ ] Provjera u pregledniku od izrade do slanja.

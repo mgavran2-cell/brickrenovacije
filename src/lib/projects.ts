@@ -64,6 +64,10 @@ export const formatActivity = (a: ProjectActivity) => {
     case "document_signed": return `Dokument ${m.number} potpisan (${m.name})`;
     case "document_revision_requested": return `Klijent traži izmjene dokumenta ${m.number}`;
     case "document_cancelled": return `Dokument ${m.number} otkazan`;
+    case "offer_created": return `Ponuda ${m.number} kreirana`;
+    case "offer_sent": return `Ponuda ${m.number} poslana klijentu`;
+    case "offer_accepted": return `Klijent je prihvatio ponudu ${m.number}`;
+    case "offer_rejected": return `Klijent traži izmjene ponude ${m.number}`;
     default: return a.action;
   }
 };

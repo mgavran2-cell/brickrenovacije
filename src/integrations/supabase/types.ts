@@ -42,6 +42,46 @@ export type Database = {
         }
         Relationships: []
       }
+      catalog_items: {
+        Row: {
+          active: boolean
+          category: string
+          created_at: string
+          created_by: string | null
+          default_price: number
+          default_unit: string
+          description: string
+          id: string
+          tags: string[] | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          category: string
+          created_at?: string
+          created_by?: string | null
+          default_price: number
+          default_unit?: string
+          description: string
+          id?: string
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          default_price?: number
+          default_unit?: string
+          description?: string
+          id?: string
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contractor_applications: {
         Row: {
           about: string | null
@@ -109,6 +149,149 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      offer_items: {
+        Row: {
+          catalog_item_id: string | null
+          category: string
+          created_at: string
+          description: string
+          discount_percent: number
+          id: string
+          line_total: number
+          offer_id: string
+          quantity: number
+          sort_order: number
+          unit: string
+          unit_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          catalog_item_id?: string | null
+          category: string
+          created_at?: string
+          description: string
+          discount_percent?: number
+          id?: string
+          line_total?: number
+          offer_id: string
+          quantity?: number
+          sort_order?: number
+          unit?: string
+          unit_price: number
+        }
+        Update: {
+          catalog_item_id?: string | null
+          category?: string
+          created_at?: string
+          description?: string
+          discount_percent?: number
+          id?: string
+          line_total?: number
+          offer_id?: string
+          quantity?: number
+          sort_order?: number
+          unit?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_items_catalog_item_id_fkey"
+            columns: ["catalog_item_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_items_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offers: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          document_id: string | null
+          id: string
+          issue_date: string | null
+          manager_name: string | null
+          notes: string | null
+          offer_number: string
+          payment_terms: string | null
+          project_id: string
+          sent_at: string | null
+          status: string
+          subtotal: number
+          title: string
+          total_amount: number
+          updated_at: string
+          valid_until: string | null
+          vat_amount: number
+          vat_rate: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          id?: string
+          issue_date?: string | null
+          manager_name?: string | null
+          notes?: string | null
+          offer_number: string
+          payment_terms?: string | null
+          project_id: string
+          sent_at?: string | null
+          status?: string
+          subtotal?: number
+          title?: string
+          total_amount?: number
+          updated_at?: string
+          valid_until?: string | null
+          vat_amount?: number
+          vat_rate?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          id?: string
+          issue_date?: string | null
+          manager_name?: string | null
+          notes?: string | null
+          offer_number?: string
+          payment_terms?: string | null
+          project_id?: string
+          sent_at?: string | null
+          status?: string
+          subtotal?: number
+          title?: string
+          total_amount?: number
+          updated_at?: string
+          valid_until?: string | null
+          vat_amount?: number
+          vat_rate?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "project_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       partner_applications: {
         Row: {
@@ -888,6 +1071,10 @@ export type Database = {
         Returns: string
       }
       generate_document_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_offer_number: {
         Args: Record<PropertyKey, never>
         Returns: string
       }

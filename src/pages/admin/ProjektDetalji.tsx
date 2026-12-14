@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import PhotoGallery from "@/components/PhotoGallery";
 import PhotoUploadDialog from "@/components/PhotoUploadDialog";
 import ProjectDocuments from "@/components/admin/ProjectDocuments";
+import { OfferTable } from "@/pages/admin/PonudeAdmin";
 
 const ProjektDetalji = () => {
   const { id } = useParams(); const navigate = useNavigate();
@@ -190,7 +191,8 @@ const ProjektDetalji = () => {
       </TabsContent>
       <TabsContent value="Fotografije" className="mt-8"><PhotoGallery projectId={p.id} phases={phases} canUpload canDelete={isAdmin} canShare={isAdmin} canDownloadZip /></TabsContent>
       <TabsContent value="Dokumenti" className="mt-8"><ProjectDocuments projectId={p.id} projectIsDraft={p.is_draft} /></TabsContent>
-      {["Troškovnik", "Ponude", "Poruke"].map(t => <TabsContent key={t} value={t} className="mt-8"><EmptyState icon={FileText} title={t} description="Dolazi u sljedećem krugu." /></TabsContent>)}
+      <TabsContent value="Ponude" className="mt-8"><div className="flex flex-wrap justify-between items-center gap-3 mb-6"><h2 className="text-2xl font-serif font-normal">Ponude</h2><Button onClick={() => navigate(`/admin/ponude/nova?project_id=${p.id}`)}><Plus size={16} className="mr-2" />Nova ponuda za ovaj projekt</Button></div><OfferTable projectId={p.id} emptyAction={() => navigate(`/admin/ponude/nova?project_id=${p.id}`)} /></TabsContent>
+      {["Troškovnik", "Poruke"].map(t => <TabsContent key={t} value={t} className="mt-8"><EmptyState icon={FileText} title={t} description="Dolazi u sljedećem krugu." /></TabsContent>)}
     </Tabs>
     <PhotoUploadDialog open={heroUpload} onOpenChange={setHeroUpload} projectId={p.id} phases={phases} startDate={p.start_date} hero onSaved={() => void reload()} />
     <TaskSheet open={taskSheet.open} onOpenChange={open => setTaskSheet(s => ({ ...s, open }))} project={p} phases={phases} task={taskSheet.task} defaultPhaseId={taskSheet.phaseId} onSaved={() => void reload()} />

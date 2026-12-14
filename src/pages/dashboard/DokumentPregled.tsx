@@ -25,6 +25,7 @@ const DokumentPregled = () => {
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<"none" | "accept" | "revise">("none");
   const [signerName, setSignerName] = useState(""); const [comment, setComment] = useState(""); const [terms, setTerms] = useState(false); const [busy, setBusy] = useState(false);
+  const [offer, setOffer] = useState<{ subtotal: number; total_amount: number; vat_rate: number } | null>(null);
   const viewed = useRef(false);
   const url = useDocumentUrl(doc?.storage_path);
 
@@ -37,6 +38,9 @@ const DokumentPregled = () => {
       if (data) {
         const p = await supabase.from("projects").select("title,address,client_name").eq("id", data.project_id).maybeSingle();
         if (live) setProject(p.data);
+        // Offers built in the quote builder carry their own VAT rate, so their totals win over the flat 25%.
+        const o = await supabase.from("offers").select("subtotal,total_amount,vat_rate").eq("document_id", data.id).maybeSingle();
+        if (live) setOffer(o.data);
         if (data.status === "poslano" && !viewed.current) { viewed.current = true; await supabase.rpc("mark_document_viewed", { _document_id: data.id }); }
       }
       if (live) setLoading(false);
@@ -79,8 +83,8 @@ const DokumentPregled = () => {
       </div>
       {doc.total_amount != null && <div className="bg-dash-ink text-dash-card rounded-2xl p-8 mb-10 text-center">
         <p className="text-xs uppercase tracking-widest opacity-70 mb-3">UKUPNO S PDV-OM</p>
-        <p className="text-4xl md:text-6xl font-serif font-normal">{money(withVat(Number(doc.total_amount)))}</p>
-        <p className="text-sm opacity-70 mt-3">Osnovica {money(Number(doc.total_amount))} + PDV 25%</p>
+        <p className="text-4xl md:text-6xl font-serif font-normal">{money(offer ? Number(offer.total_amount) : withVat(Number(doc.total_amount)))}</p>
+        <p className="text-sm opacity-70 mt-3">Osnovica {money(Number(offer ? offer.subtotal : doc.total_amount))} + PDV {offer ? Number(offer.vat_rate) : 25}%</p>
       </div>}
       <div className="flex flex-wrap gap-3 mb-4">
         {url && <Button variant="outline" asChild><a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} className="mr-2" />Otvori PDF</a></Button>}

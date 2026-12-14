@@ -58,6 +58,7 @@ const MAP: Record<string, StatusStyle> = {
   pregledano: AMBER("Pregledano", "bg-amber-100 text-amber-900"),
   potpisano: GREEN("Potpisano"),
   otkazano: NEUTRAL("Otkazano"),
+  isteklo: NEUTRAL("Isteklo"),
   // Postojeći statusi (admin, izvođači, upiti)
   novo: { ...PRIMARY, label: "Nova prijava" },
   u_kontaktu: BLUE("U kontaktu", "bg-blue-100 text-blue-800"),

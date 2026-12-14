@@ -64,6 +64,13 @@
       "when": 1794838462093,
       "tag": "0008_project_documents_realtime",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797256686187,
+      "tag": "0009_offers_quote_builder",
+      "breakpoints": true
     }
   ]
 }
