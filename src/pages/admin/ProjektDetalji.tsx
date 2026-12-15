@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { FolderOpen, FileText, Pencil, Trash2, ChevronDown, MoreHorizontal, Plus, Hammer } from "lucide-react";
+import { FolderOpen, FileText, Pencil, Trash2, ChevronDown, MoreHorizontal, Plus, Hammer, MessageSquare } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
