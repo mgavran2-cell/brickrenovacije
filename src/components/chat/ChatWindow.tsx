@@ -228,7 +228,7 @@ const ChatWindow = ({ conversationId, currentUserId, currentUserRole, otherParty
     setText(value);
     setTyping(true);
     clearTimeout(typingTimer.current);
-    typingTimer.current = setTimeout(() => setTyping(false), 2000);
+    typingTimer.current = setTimeout(() => setTyping(false), 3000);
   };
 
   const byId = useMemo(() => new Map(messages.map(m => [m.id, m])), [messages]);
