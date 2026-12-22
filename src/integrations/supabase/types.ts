@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_deletion_requests: {
+        Row: {
+          created_at: string
+          handled_at: string | null
+          id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          handled_at?: string | null
+          id?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          handled_at?: string | null
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_deletion_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       activity_log: {
         Row: {
           created_at: string
@@ -87,8 +120,10 @@ export type Database = {
           client_id: string
           created_at: string
           id: string
+          last_client_notified_at: string | null
           last_message_at: string
           last_message_preview: string | null
+          last_staff_notified_at: string | null
           project_id: string
           subject: string | null
         }
@@ -97,8 +132,10 @@ export type Database = {
           client_id: string
           created_at?: string
           id?: string
+          last_client_notified_at?: string | null
           last_message_at?: string
           last_message_preview?: string | null
+          last_staff_notified_at?: string | null
           project_id: string
           subject?: string | null
         }
@@ -106,8 +143,10 @@ export type Database = {
           client_id?: string
           created_at?: string
           id?: string
+          last_client_notified_at?: string | null
           last_message_at?: string
           last_message_preview?: string | null
+          last_staff_notified_at?: string | null
           project_id?: string
           subject?: string | null
         }
@@ -187,6 +226,40 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      company_settings: {
+        Row: {
+          address: string | null
+          iban: string | null
+          id: string
+          name: string
+          oib: string | null
+          singleton: boolean
+          stamp_path: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          iban?: string | null
+          id?: string
+          name?: string
+          oib?: string | null
+          singleton?: boolean
+          stamp_path?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          iban?: string | null
+          id?: string
+          name?: string
+          oib?: string | null
+          singleton?: boolean
+          stamp_path?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       contractor_applications: {
         Row: {
@@ -547,23 +620,32 @@ export type Database = {
       }
       profiles: {
         Row: {
+          address: string | null
+          avatar_path: string | null
           created_at: string | null
           email: string | null
           full_name: string | null
           id: string
+          phone: string | null
         }
         ComputedFields: never
         Insert: {
+          address?: string | null
+          avatar_path?: string | null
           created_at?: string | null
           email?: string | null
           full_name?: string | null
           id: string
+          phone?: string | null
         }
         Update: {
+          address?: string | null
+          avatar_path?: string | null
           created_at?: string | null
           email?: string | null
           full_name?: string | null
           id?: string
+          phone?: string | null
         }
         Relationships: []
       }
@@ -781,6 +863,7 @@ export type Database = {
           file_name: string
           file_size_bytes: number | null
           id: string
+          is_public: boolean
           mime_type: string | null
           phase_id: string | null
           photo_type: string
@@ -798,6 +881,7 @@ export type Database = {
           file_name: string
           file_size_bytes?: number | null
           id?: string
+          is_public?: boolean
           mime_type?: string | null
           phase_id?: string | null
           photo_type?: string
@@ -814,6 +898,7 @@ export type Database = {
           file_name?: string
           file_size_bytes?: number | null
           id?: string
+          is_public?: boolean
           mime_type?: string | null
           phase_id?: string | null
           photo_type?: string
@@ -969,6 +1054,7 @@ export type Database = {
           hero_image_url: string | null
           id: string
           is_draft: boolean
+          is_public: boolean
           location: string | null
           neighborhood: string | null
           paid_amount: number | null
@@ -976,6 +1062,10 @@ export type Database = {
           progress_percent: number | null
           project_manager_id: string | null
           property_type: string | null
+          public_description: string | null
+          public_included: string[] | null
+          public_slug: string | null
+          public_testimonial: string | null
           source_request_id: string | null
           start_date: string | null
           status: string
@@ -1002,6 +1092,7 @@ export type Database = {
           hero_image_url?: string | null
           id?: string
           is_draft?: boolean
+          is_public?: boolean
           location?: string | null
           neighborhood?: string | null
           paid_amount?: number | null
@@ -1009,6 +1100,10 @@ export type Database = {
           progress_percent?: number | null
           project_manager_id?: string | null
           property_type?: string | null
+          public_description?: string | null
+          public_included?: string[] | null
+          public_slug?: string | null
+          public_testimonial?: string | null
           source_request_id?: string | null
           start_date?: string | null
           status?: string
@@ -1034,6 +1129,7 @@ export type Database = {
           hero_image_url?: string | null
           id?: string
           is_draft?: boolean
+          is_public?: boolean
           location?: string | null
           neighborhood?: string | null
           paid_amount?: number | null
@@ -1041,6 +1137,10 @@ export type Database = {
           progress_percent?: number | null
           project_manager_id?: string | null
           property_type?: string | null
+          public_description?: string | null
+          public_included?: string[] | null
+          public_slug?: string | null
+          public_testimonial?: string | null
           source_request_id?: string | null
           start_date?: string | null
           status?: string
@@ -1170,6 +1270,48 @@ export type Database = {
         }
         Relationships: []
       }
+      user_notification_preferences: {
+        Row: {
+          email_day_before_visit: boolean
+          email_new_document: boolean
+          email_new_message: boolean
+          email_project_status: boolean
+          email_weekly_report: boolean
+          push_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          email_day_before_visit?: boolean
+          email_new_document?: boolean
+          email_new_message?: boolean
+          email_project_status?: boolean
+          email_weekly_report?: boolean
+          push_enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          email_day_before_visit?: boolean
+          email_new_document?: boolean
+          email_new_message?: boolean
+          email_project_status?: boolean
+          email_weekly_report?: boolean
+          push_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -1194,6 +1336,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       chat_get_or_create_conversation: {
         Args: { _project_id: string }
         Returns: string
@@ -1257,6 +1400,15 @@ export type Database = {
           _signer_name: string
         }
         Returns: undefined
+      }
+      team_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+          role: string
+        }[]
       }
     }
     Enums: {
