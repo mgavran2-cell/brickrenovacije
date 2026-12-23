@@ -79,6 +79,13 @@ export const offerActions = (status: string): OfferAction[] => {
   return ["pdf", "copy"];
 };
 
+/** A sent offer past its "valid until" date is shown as expired; the stored status is left to the document flow. */
+export const effectiveOfferStatus = (o: { status: string; valid_until: string | null }, today = isoDate(new Date())) =>
+  o.status === "poslano" && !!o.valid_until && o.valid_until < today ? "isteklo" : o.status;
+/** Row actions by displayed status: an expired offer can no longer be re-sent, only cancelled or copied. */
+export const offerActionsFor = (o: { status: string; valid_until: string | null }, today = isoDate(new Date())): OfferAction[] =>
+  o.status === "poslano" && effectiveOfferStatus(o, today) === "isteklo" ? ["pdf", "copy", "cancel"] : offerActions(o.status);
+
 export const groupClientOffers = <T extends { status: string }>(offers: T[]) => ({
   pending: offers.filter(o => o.status === "poslano"),
   accepted: offers.filter(o => o.status === "prihvaceno"),
