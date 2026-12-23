@@ -13,11 +13,11 @@ import { toast } from "@/components/ui/toast-notifications";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDate } from "@/lib/adminFormat";
-import { formatEur, offerActions, type Offer } from "@/lib/offers";
+import { effectiveOfferStatus, formatEur, offerActionsFor, type Offer } from "@/lib/offers";
 import { cancelOffer, deleteDraftOffer, downloadOfferPdf, duplicateOffer } from "@/lib/offerStore";
 
 export type OfferRow = Offer & { projects: { title: string; client_name: string } | null };
-const TABS = [{ key: "all", label: "Sve" }, { key: "draft", label: "Draft" }, { key: "poslano", label: "Poslano" }, { key: "prihvaceno", label: "Prihvaćeno" }, { key: "odbijeno", label: "Odbijeno" }];
+const TABS = [{ key: "all", label: "Sve" }, { key: "draft", label: "Draft" }, { key: "poslano", label: "Poslano" }, { key: "prihvaceno", label: "Prihvaćeno" }, { key: "odbijeno", label: "Odbijeno" }, { key: "isteklo", label: "Isteklo" }];
 
 /** Offer list with row actions; reused on the project "Ponude" tab with a fixed project. */
 export const OfferTable = ({ projectId, emptyAction }: { projectId?: string; emptyAction: () => void }) => {
@@ -36,7 +36,8 @@ export const OfferTable = ({ projectId, emptyAction }: { projectId?: string; emp
   useEffect(() => { void load(); }, [load]);
 
   const base = useMemo(() => { const s = q.trim().toLowerCase(); return rows.filter(r => !s || `${r.offer_number} ${r.title} ${r.projects?.client_name ?? ""}`.toLowerCase().includes(s)); }, [rows, q]);
-  const list = status === "all" ? base : base.filter(r => r.status === status);
+  // Filters and badges use the displayed status, so an offer past its date counts as expired, not as sent.
+  const list = status === "all" ? base : base.filter(r => effectiveOfferStatus(r) === status);
 
   const pdf = async (o: OfferRow) => { if (!(await downloadOfferPdf(o))) toast.error("PDF nije preuzet", "Pokušajte ponovno."); };
   const resend = async (o: OfferRow) => {
@@ -59,7 +60,7 @@ export const OfferTable = ({ projectId, emptyAction }: { projectId?: string; emp
 
   return <>
     {!projectId && <>
-      <PillTabs tabs={TABS.map(t => ({ ...t, count: t.key === "all" ? base.length : base.filter(r => r.status === t.key).length }))} value={status} onChange={setStatus} />
+      <PillTabs tabs={TABS.map(t => ({ ...t, count: t.key === "all" ? base.length : base.filter(r => effectiveOfferStatus(r) === t.key).length }))} value={status} onChange={setStatus} />
       <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Pretraži po broju ponude ili klijentu" aria-label="Pretraga ponuda" className="mb-6 max-w-md bg-dash-card" />
     </>}
     {list.length === 0 ? <EmptyState icon={FileSignature} title="Nema rezultata" description="Promijenite filter ili pretragu." /> :
@@ -71,10 +72,10 @@ export const OfferTable = ({ projectId, emptyAction }: { projectId?: string; emp
           <td className="p-4"><span className="block">{o.projects?.title ?? "—"}</span>{o.title && <span className="text-xs text-dash-subtle">{o.title}</span>}</td>
           <td className="p-4 whitespace-nowrap">{formatDate(o.issue_date)}</td>
           <td className="p-4 text-right font-medium whitespace-nowrap">{formatEur(Number(o.total_amount))}</td>
-          <td className="p-4"><StatusBadge status={o.status} /></td>
+          <td className="p-4"><StatusBadge status={effectiveOfferStatus(o)} /></td>
           <td className="p-2 text-right" onClick={e => e.stopPropagation()}>
             <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`Akcije ponude ${o.offer_number}`}><MoreHorizontal size={18} /></Button></DropdownMenuTrigger>
-              <DropdownMenuContent align="end">{offerActions(o.status).map(a => {
+              <DropdownMenuContent align="end">{offerActionsFor(o).map(a => {
                 if (a === "pdf") return <DropdownMenuItem key={a} onClick={() => void pdf(o)}>Pregledaj PDF</DropdownMenuItem>;
                 if (a === "resend") return o.document_id ? <DropdownMenuItem key={a} onClick={() => void resend(o)}>Pošalji ponovno</DropdownMenuItem> : null;
                 if (a === "copy") return <DropdownMenuItem key={a} onClick={() => void copy(o)}>Kopiraj kao novu</DropdownMenuItem>;

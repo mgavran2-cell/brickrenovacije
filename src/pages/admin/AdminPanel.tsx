@@ -11,7 +11,9 @@ import IzvodaciAdmin from "./IzvodaciAdmin";
 import PonudeAdmin from "./PonudeAdmin";
 import IzradaPonude from "./IzradaPonude";
 import PorukeAdmin from "./PorukeAdmin";
-import PostavkeKatalog, { PostavkeIndex } from "./PostavkeKatalog";
+import PostavkeKatalog from "./PostavkeKatalog";
+import PostavkeIndex from "./PostavkeIndex";
+import Analitika from "./Analitika";
 
 // Remount the builder when switching between offers so no state leaks from one into another.
 const OfferEditor = () => { const { id } = useParams(); return <IzradaPonude key={id} />; };
@@ -31,7 +33,7 @@ const AdminPanel = () => (
       <Route path="ponude/:id/uredi" element={<OfferEditor />} />
       <Route path="racuni" element={<AdminPlaceholder title="Računi" />} />
       <Route path="poruke" element={<PorukeAdmin />} />
-      <Route path="analitika" element={<AdminPlaceholder title="Analitika" />} />
+      <Route path="analitika" element={<Analitika />} />
       <Route path="postavke" element={<PostavkeIndex />} />
       <Route path="postavke/katalog" element={<PostavkeKatalog />} />
     </Routes>

@@ -12,7 +12,7 @@ import PageSkeleton from "@/components/skeletons/PageSkeleton";
 import { toast } from "@/components/ui/toast-notifications";
 import { supabase } from "@/integrations/supabase/client";
 import { downloadDocument, useDocumentUrl } from "@/hooks/useDocumentUrl";
-import { DOCUMENT_TYPE_LABELS, isPending, withVat, type ProjectDocument } from "@/lib/documents";
+import { DOCUMENT_TYPE_LABELS, isExpired, isPending, withVat, type ProjectDocument } from "@/lib/documents";
 import { formatDate, formatTime } from "@/lib/adminFormat";
 
 const money = (n: number) => `${new Intl.NumberFormat("hr-HR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} €`;
@@ -63,6 +63,7 @@ const DokumentPregled = () => {
 
   if (loading) return <PageSkeleton />;
   if (!doc) return <div className="p-6 md:p-10"><EmptyState icon={FileText} title="Dokument nije pronađen" description="Dokument ne postoji ili Vam nije dostupan." actionLabel="Natrag na dokumente" onAction={() => navigate("/dashboard/dokumenti")} /></div>;
+  const expired = isExpired(doc);
   const typeLabel = (DOCUMENT_TYPE_LABELS[doc.document_type] ?? "Dokument").toUpperCase();
 
   return <div className="max-w-5xl p-6 md:p-10">
@@ -93,7 +94,12 @@ const DokumentPregled = () => {
       {url ? <iframe src={url} title="PDF dokument" className="w-full h-[600px] rounded-xl border border-dash-border hidden sm:block" /> : <div className="h-[600px] rounded-xl bg-dash-soft animate-pulse hidden sm:block" />}
     </div>
 
-    {isPending(doc.status) && <div className="bg-dash-card rounded-2xl border border-dash-border p-6 md:p-8 mt-8">
+    {isPending(doc.status) && expired && <div className="bg-dash-card rounded-2xl border border-dash-border p-6 md:p-8 mt-8">
+      <h3 className="text-2xl font-serif font-normal mb-2">Ponuda je istekla</h3>
+      <p className="text-dash-muted">Vrijedila je do {formatDate(doc.valid_until)} i više se ne može prihvatiti. Javite nam se porukom i poslat ćemo Vam novu.</p>
+      <Button className="mt-5" variant="outline" onClick={() => navigate("/dashboard/poruke")}>Pošalji poruku</Button>
+    </div>}
+    {isPending(doc.status) && !expired && <div className="bg-dash-card rounded-2xl border border-dash-border p-6 md:p-8 mt-8">
       <h3 className="text-2xl font-serif font-normal mb-5">Vaš odgovor</h3>
       {mode === "none" && <div className="flex flex-wrap gap-4"><Button onClick={() => setMode("accept")}>Prihvaćam {doc.document_type === "ponuda" ? "ponudu" : "dokument"}</Button><Button variant="outline" onClick={() => setMode("revise")}>Trebam izmjene</Button></div>}
       {mode === "accept" && <form onSubmit={handleSign} className="space-y-5">

@@ -9,6 +9,7 @@ import useTimeOnPageTracking from "@/hooks/useTimeOnPageTracking";
 import useOutboundLinkTracking from "@/hooks/useOutboundLinkTracking";
 import Index from "./pages/Index";
 import Projekti from "./pages/Projekti";
+import ProjektJavni from "./pages/ProjektJavni";
 import Usluge from "./pages/Usluge";
 import Izvodaci from "./pages/Izvodaci";
 // Old Admin.tsx is deprecated and kept only as reference until the new panel is confirmed.
@@ -39,6 +40,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/projekti" element={<Projekti />} />
+          <Route path="/projekti/:slug" element={<ProjektJavni />} />
           <Route path="/usluge" element={<Usluge />} />
           <Route path="/izvodaci" element={<Izvodaci />} />
           <Route path="/g/:token" element={<ShareGallery />} />

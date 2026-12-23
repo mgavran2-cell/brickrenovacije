@@ -29,14 +29,17 @@ const DashboardSidebar = () => {
   useEffect(() => {
     const uid = session?.user?.id;
     if (!uid) return;
-    (async () => {
+    const load = async () => {
       const [prof, proj] = await Promise.all([
         supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle(),
         supabase.from("projects").select("neighborhood, city").eq("client_id", uid).eq("is_draft", false).order("created_at", { ascending: false }).limit(1),
       ]);
       setFullName(prof.data?.full_name || session.user.user_metadata?.full_name || session.user.email || "");
       setPlace(proj.data?.[0]?.neighborhood || proj.data?.[0]?.city || null);
-    })();
+    };
+    void load();
+    window.addEventListener("brick:profile-updated", load);
+    return () => window.removeEventListener("brick:profile-updated", load);
   }, [session?.user?.id]);
 
   const initials = fullName

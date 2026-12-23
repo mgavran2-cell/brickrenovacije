@@ -28,11 +28,12 @@ const AdminSidebar = ({ onNavigate }: { onNavigate?: () => void }) => {
       setCounts({ upiti: req.count ?? 0, izvodaci: con.count ?? 0 });
     };
     load();
+    window.addEventListener("brick:profile-updated", load);
     const ch = supabase.channel("admin-sidebar")
       .on("postgres_changes", { event: "*", schema: "public", table: "renovation_requests" }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "contractor_applications" }, load)
       .subscribe();
-    return () => { supabase.removeChannel(ch); };
+    return () => { supabase.removeChannel(ch); window.removeEventListener("brick:profile-updated", load); };
   }, [session?.user?.id]);
 
   const items = [

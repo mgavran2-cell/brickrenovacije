@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { BookOpen, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,15 +14,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { CATEGORY_LABELS, OFFER_CATEGORIES, UNITS, formatEur, type CatalogItem } from "@/lib/offers";
-
-export const PostavkeIndex = () => <div className="p-6 md:p-10 max-w-4xl">
-  <Breadcrumb items={[{ label: "Pregled", to: "/admin" }, { label: "Postavke" }]} />
-  <h1 className="text-5xl font-serif font-normal mb-8">Postavke</h1>
-  <Link to="/admin/postavke/katalog" className="flex items-center gap-4 bg-dash-card border border-dash-border rounded-2xl p-6 hover:border-dash-faint transition-colors">
-    <BookOpen className="text-primary shrink-0" /><span className="flex-1"><span className="block font-serif text-2xl">Katalog stavki</span><span className="text-dash-muted">Standardni materijali, radovi i dodaci koje dodajete u ponude.</span></span><ChevronRight className="text-dash-subtle" />
-  </Link>
-  <p className="text-sm text-dash-subtle mt-6">Ostale postavke dolaze u sljedećem krugu razvoja.</p>
-</div>;
 
 const EMPTY = { category: "materijali", description: "", default_unit: "kom", default_price: "", tags: "" };
 

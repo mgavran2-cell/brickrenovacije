@@ -1,136 +1,71 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
 import QuoteRequestDialog from "@/components/QuoteRequestDialog";
-
-const projects = [
-  {
-    id: 1,
-    title: "Kompletna renovacija stana",
-    location: "Zagreb, Trešnjevka",
-    category: "Stan",
-    description: "Potpuna transformacija stana od 75m² uključujući kupaonicu, kuhinju i dnevni boravak.",
-    duration: "6 tjedana",
-    image: "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&q=80",
-  },
-  {
-    id: 2,
-    title: "Moderna kupaonica",
-    location: "Velika Gorica",
-    category: "Kupaonica",
-    description: "Renovacija kupaonice s modernim dizajnom, tuš kabinom i podnim grijanjem.",
-    duration: "2 tjedna",
-    image: "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=800&q=80",
-  },
-  {
-    id: 3,
-    title: "Obiteljska kuća - adaptacija",
-    location: "Samobor",
-    category: "Kuća",
-    description: "Adaptacija prizemlja obiteljske kuće s novom kuhinjom i otvorenim konceptom.",
-    duration: "8 tjedana",
-    image: "https://images.unsplash.com/photo-1523413363574-c30aa1c2a516?w=800&q=80",
-  },
-  {
-    id: 4,
-    title: "Poslovni prostor",
-    location: "Zagreb, Centar",
-    category: "Poslovni prostor",
-    description: "Kompletno uređenje uredskog prostora od 120m² za IT tvrtku.",
-    duration: "4 tjedna",
-    image: "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80",
-  },
-  {
-    id: 5,
-    title: "Luksuzna kuhinja",
-    location: "Zaprešić",
-    category: "Kuhinja",
-    description: "Dizajn i izvedba kuhinje po mjeri s premium uređajima i kamenom radnom pločom.",
-    duration: "3 tjedna",
-    image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80",
-  },
-  {
-    id: 6,
-    title: "Renovacija apartmana",
-    location: "Sesvete",
-    category: "Stan",
-    description: "Kompletna obnova stana s modernim interijerom i funkcionalnim rasporedom.",
-    duration: "5 tjedana",
-    image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80",
-  },
-];
+import { durationWeeks, fetchPortfolio, placeLine } from "@/lib/portfolio";
 
 const Projekti = () => {
   const [quoteOpen, setQuoteOpen] = useState(false);
+  const { data: projects, isLoading, isError, refetch } = useQuery({ queryKey: ["public-portfolio"], queryFn: fetchPortfolio, staleTime: 30 * 60 * 1000 });
+  const empty = !isLoading && !isError && projects?.length === 0;
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
-      {/* Hero Section */}
+
       <section className="pt-32 pb-16 section-padding">
         <div className="container-narrow">
           <div className="text-center max-w-3xl mx-auto">
-            <span className="eyebrow">
-              Naši projekti
-            </span>
-            <h1 className="mt-4">
-              Pogledajte naše realizirane projekte
-            </h1>
+            <span className="eyebrow">Naši projekti</span>
+            <h1 className="mt-4">Pogledajte naše realizirane projekte</h1>
             <p className="lead mt-6 max-w-2xl mx-auto">
-              Svaki projekt je priča za sebe. Pregledajte našu galeriju završenih 
-              renovacija i uvjerite se u kvalitetu naših radova.
+              Svaki projekt je priča za sebe. Ovdje objavljujemo završene renovacije sa stvarnim fotografijama s gradilišta.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Projects Grid */}
       <section className="section-padding pb-24">
         <div className="container-narrow">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
-            {projects.map((project, index) => (
-              <div
-                key={project.id}
-                className="group rounded-2xl overflow-hidden bg-card border border-border/50 hover:border-primary/40 transition-all duration-500 hover:shadow-xl opacity-0 animate-fade-up"
-                style={{ animationDelay: `${index * 0.1}s`, animationFillMode: "forwards" }}
-              >
-                <div className="aspect-[4/5] overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-[800ms] ease-out"
-                  />
-                </div>
-                <div className="p-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-xs font-medium px-3 py-1 rounded-full bg-primary/10 text-primary">
-                      {project.category}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {project.duration}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold mb-2 group-hover:text-primary transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    {project.location}
-                  </p>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {project.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          {isLoading && <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10" aria-busy="true" aria-label="Učitavanje projekata">{[0, 1, 2].map(i => <div key={i} className="rounded-2xl overflow-hidden border border-border/50"><div className="aspect-[4/5] bg-muted animate-pulse" /><div className="p-6 space-y-3"><div className="h-4 w-24 bg-muted rounded animate-pulse" /><div className="h-5 w-3/4 bg-muted rounded animate-pulse" /></div></div>)}</div>}
 
-          {/* CTA */}
+          {isError && <div className="text-center max-w-xl mx-auto rounded-2xl border border-border/60 bg-card p-10"><h2 className="text-2xl">Projekte trenutno nije moguće učitati</h2><p className="text-muted-foreground mt-3">Pokušajte ponovno za nekoliko trenutaka.</p><Button variant="outline" className="mt-6" onClick={() => void refetch()}>Pokušaj ponovno</Button></div>}
+
+          {empty && <div className="text-center max-w-2xl mx-auto rounded-2xl border border-border/60 bg-brick-light p-10 md:p-14">
+            <span className="eyebrow">Uskoro</span>
+            <h2 className="mt-4">Prvi projekti stižu uskoro</h2>
+            <p className="lead mt-4">Pripremamo fotografije i opise naših završenih renovacija. U međuvremenu Vam rado pokažemo radove uživo i pripremimo procjenu za Vaš prostor.</p>
+          </div>}
+
+          {!!projects?.length && <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+            {projects.map((project, index) => {
+              const weeks = durationWeeks(project.start_date, project.end_date);
+              return (
+                <Link key={project.slug} to={`/projekti/${project.slug}`}
+                  className="group block rounded-2xl overflow-hidden bg-card border border-border/50 hover:border-primary/40 transition-all duration-500 hover:shadow-xl opacity-0 animate-fade-up focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  style={{ animationDelay: `${index * 0.1}s`, animationFillMode: "forwards" }}>
+                  <div className="aspect-[4/5] overflow-hidden bg-muted">
+                    {project.cover_url && <img src={project.cover_url} alt={project.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-[800ms] ease-out" />}
+                  </div>
+                  <div className="p-6">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
+                      {project.property_type && <span className="text-xs font-medium px-3 py-1 rounded-full bg-primary/10 text-primary">{project.property_type}</span>}
+                      {weeks && <span className="text-xs text-muted-foreground">{weeks} {weeks === 1 ? "tjedan" : weeks < 5 ? "tjedna" : "tjedana"}</span>}
+                    </div>
+                    <h3 className="text-lg font-bold mb-2 group-hover:text-primary transition-colors">{project.title}</h3>
+                    {placeLine(project) && <p className="text-sm text-muted-foreground mb-3">{placeLine(project)}</p>}
+                    {project.excerpt && <p className="text-muted-foreground text-sm leading-relaxed line-clamp-3">{project.excerpt}</p>}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>}
+
           <div className="mt-16 text-center">
-            <p className="text-lg text-muted-foreground mb-6">
-              Želite sličnu renovaciju? Javite nam se za besplatnu procjenu.
-            </p>
+            <p className="text-lg text-muted-foreground mb-6">{empty ? "Planirate renovaciju? Javite nam se za besplatnu procjenu." : "Želite sličnu renovaciju? Javite nam se za besplatnu procjenu."}</p>
             <Button size="lg" className="group" onClick={() => setQuoteOpen(true)}>
               Zatraži ponudu
               <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />

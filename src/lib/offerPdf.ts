@@ -6,7 +6,10 @@ export interface OfferPdfData {
   offerNumber: string; title: string; clientName: string; projectTitle: string; address: string;
   issueDate: string; validUntil: string; managerName: string; vatRate: number;
   items: OfferItemDraft[]; notes: string; paymentTerms: string;
+  /** Company details from Postavke → Tvrtka; printed in the footer, with the stamp above the company signature line. */
+  company?: OfferCompany | null;
 }
+export interface OfferCompany { name: string; address?: string | null; oib?: string | null; iban?: string | null; stamp?: { bytes: Uint8Array | ArrayBuffer; png: boolean } | null }
 export interface OfferFonts { regular: ArrayBuffer | Uint8Array; bold: ArrayBuffer | Uint8Array; serif: ArrayBuffer | Uint8Array }
 
 let cached: Promise<OfferFonts> | null = null;
@@ -134,7 +137,16 @@ export const buildOfferPdf = async (data: OfferPdfData, fonts: OfferFonts): Prom
   // Signatures
   need(110); y -= 62;
   const sw = (W - 2 * M - 40) / 2;
-  ([["Za Brick Renovacije", data.managerName], ["Klijent", data.clientName]] as [string, string][]).forEach(([l, n], i) => {
+  const company = data.company;
+  const companyName = company?.name?.trim() || "Brick Renovacije";
+  if (company?.stamp) {
+    try {
+      const img = company.stamp.png ? await pdf.embedPng(company.stamp.bytes) : await pdf.embedJpg(company.stamp.bytes);
+      const scale = Math.min(120 / img.width, 54 / img.height, 1);
+      page.drawImage(img, { x: M, y: y + 4, width: img.width * scale, height: img.height * scale });
+    } catch { /* an unreadable stamp must not block the offer */ }
+  }
+  ([[`Za ${companyName}`, data.managerName], ["Klijent", data.clientName]] as [string, string][]).forEach(([l, n], i) => {
     const x = M + i * (sw + 40);
     page.drawLine({ start: { x, y }, end: { x: x + sw, y }, thickness: 0.7, color: INK });
     text(l, x, y - 13, bold, 8, MUTED); if (n) text(n, x, y - 26, regular, 9.5);
@@ -144,7 +156,9 @@ export const buildOfferPdf = async (data: OfferPdfData, fonts: OfferFonts): Prom
 
   const pages = pdf.getPages();
   pages.forEach((p, i) => {
-    p.drawText("Brick Renovacije · info@brickrenovacije.hr · +385 99 835 8317", { x: M, y: 28, font: regular, size: 7.5, color: MUTED });
+    const legal = [company?.address, company?.oib ? `OIB ${company.oib}` : "", company?.iban ? `IBAN ${company.iban.replace(/(.{4})/g, "$1 ").trim()}` : ""].map(v => clean(v ?? "").trim()).filter(Boolean).join(" · ");
+    if (legal) p.drawText(legal.slice(0, 150), { x: M, y: 38, font: regular, size: 7.5, color: MUTED });
+    p.drawText(clean(`${companyName} · info@brickrenovacije.hr · +385 99 835 8317`), { x: M, y: 28, font: regular, size: 7.5, color: MUTED });
     const label = `${data.offerNumber} · ${i + 1}/${pages.length}`;
     p.drawText(label, { x: W - M - regular.widthOfTextAtSize(label, 7.5), y: 28, font: regular, size: 7.5, color: MUTED });
   });

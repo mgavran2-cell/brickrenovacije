@@ -11,6 +11,12 @@ export const PENDING_STATUSES = ["poslano", "pregledano"];
 export const hasAmount = (t: string) => t === "ponuda" || t === "aneks" || t === "racun";
 export const hasValidUntil = (t: string) => t === "ponuda";
 export const isPending = (status: string) => PENDING_STATUSES.includes(status);
+/** A document with a "valid until" date can no longer be signed after that day (the database enforces the same rule). */
+export const isExpired = (d: { valid_until: string | null }, today = new Date()) => {
+  if (!d.valid_until) return false;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return d.valid_until < `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+};
 export const withVat = (base: number) => Math.round(base * (1 + VAT_RATE) * 100) / 100;
 
 export const validatePdf = (file: { type: string; size: number; name?: string }) => {

@@ -7,7 +7,7 @@ import StatusBadge from "@/components/admin/StatusBadge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDate } from "@/lib/adminFormat";
-import { CLIENT_VISIBLE_STATUSES, formatEur, groupClientOffers, type Offer } from "@/lib/offers";
+import { CLIENT_VISIBLE_STATUSES, effectiveOfferStatus, formatEur, groupClientOffers, type Offer } from "@/lib/offers";
 
 type ClientOffer = Offer & { projects: { title: string } | null };
 
@@ -25,7 +25,8 @@ const DashboardPonude = () => {
   }, [uid, authLoading]);
 
   if (loading) return <PageSkeleton />;
-  const g = groupClientOffers(offers);
+  // An offer past its "valid until" date is shown as expired and no longer waits for a reply.
+  const g = groupClientOffers(offers.map(o => ({ ...o, status: effectiveOfferStatus(o) })));
   const groups = [["Čekaju vaš odgovor", g.pending], ["Prihvaćene", g.accepted], ["Ostale", g.other]] as const;
   return <div className="max-w-4xl p-6 md:p-10">
     <h1 className="text-4xl md:text-5xl font-serif mb-3">Ponude</h1>

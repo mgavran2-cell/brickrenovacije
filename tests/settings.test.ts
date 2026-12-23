@@ -77,3 +77,25 @@ describe("Offer expiry", () => {
     expect(groupClientOffers(shown).other).toHaveLength(1);
   });
 });
+
+import { isExpired } from "../src/lib/documents";
+describe("Document expiry", () => {
+  test("a document cannot be signed after its valid-until day", () => {
+    const today = new Date(2026, 11, 21);
+    expect(isExpired({ valid_until: "2026-12-20" }, today)).toBe(true);
+    expect(isExpired({ valid_until: "2026-12-21" }, today)).toBe(false);
+    expect(isExpired({ valid_until: null }, today)).toBe(false);
+  });
+});
+
+import { durationWeeks, monthYear, placeLine } from "../src/lib/portfolio";
+describe("Public portfolio labels", () => {
+  test("month, place and duration", () => {
+    expect(monthYear("2026-12-18")).toBe("prosinac 2026");
+    expect(monthYear(null)).toBe("");
+    expect(placeLine({ place: "Trešnjevka", area_sqm: 68 })).toBe("Trešnjevka · 68 m²");
+    expect(placeLine({ place: null, area_sqm: null })).toBe("");
+    expect(durationWeeks("2026-11-01", "2026-12-13")).toBe(6);
+    expect(durationWeeks(null, "2026-12-13")).toBeNull();
+  });
+});

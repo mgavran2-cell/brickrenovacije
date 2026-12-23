@@ -27,7 +27,7 @@ Deno.serve(async req => {
     const { data: doc } = await client.from("project_documents").select("*").eq("id", documentId).maybeSingle();
     if (!doc) return json({ success: false, reason: "not_found" }, 404);
     if (!["draft", "poslano", "pregledano"].includes(doc.status)) return json({ success: false, reason: "invalid_status" }, 409);
-    const { data: p } = await client.from("projects").select("id,title,client_name,client_email,is_draft").eq("id", doc.project_id).single();
+    const { data: p } = await client.from("projects").select("id,title,client_id,client_name,client_email,is_draft").eq("id", doc.project_id).single();
     if (!p || p.is_draft) return json({ success: false, reason: "project_draft" }, 409);
     if (doc.status === "draft") {
       const { error } = await client.from("project_documents").update({ status: "poslano", sent_at: new Date().toISOString() }).eq("id", doc.id);
@@ -38,6 +38,11 @@ Deno.serve(async req => {
     if (!p.client_email) return json({ success: true, emailSent: false, reason: "missing_client_email" });
     if (!key) return json({ success: true, emailSent: false, reason: "missing_email_configuration" });
     const service = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+    // Respect the client's "new document" email switch; the document still appears in their dashboard.
+    if (p.client_id) {
+      const { data: pref } = await service.from("user_notification_preferences").select("email_new_document").eq("user_id", p.client_id).maybeSingle();
+      if (pref?.email_new_document === false) return json({ success: true, emailSent: false, reason: "client_opted_out" });
+    }
     const signed = await service.storage.from("project-documents").createSignedUrl(doc.storage_path, 60 * 60 * 24);
     const link = `${APP_URL}/dashboard/dokumenti/${doc.id}`;
     const row = (l: string, v: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #eee;color:#777">${l}</td><td style="padding:10px 0;border-bottom:1px solid #eee;text-align:right">${esc(v)}</td></tr>`;

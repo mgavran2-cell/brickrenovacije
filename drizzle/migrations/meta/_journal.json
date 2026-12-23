@@ -92,6 +92,13 @@
       "when": 1797942668474,
       "tag": "0012_settings_portfolio_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798024010965,
+      "tag": "0013_admin_stats_scope",
+      "breakpoints": true
     }
   ]
 }
